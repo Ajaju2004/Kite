@@ -1408,7 +1408,15 @@ function setPhoto(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i
 /* ---- optional Google sign-in via Firebase (for self-hosting) ---- */
 let fbUser=null,fbReady=false;
 const FBK='rollcall.fbcfg';
-function fbCfg(){try{return JSON.parse(localStorage.getItem(FBK)||'null')}catch(e){return null}}
+const DEFAULT_FB_CFG={
+  apiKey:"AIzaSyBU1Mt6AuDiZTRIgJaqVSPjDbAIFI3OEoU",
+  authDomain:"tracky-tracker-10bd8.firebaseapp.com",
+  projectId:"tracky-tracker-10bd8",
+  storageBucket:"tracky-tracker-10bd8.firebasestorage.app",
+  messagingSenderId:"379599207451",
+  appId:"1:379599207451:web:6ebc7fa6ea7d24a6b34cbe"
+};
+function fbCfg(){try{return JSON.parse(localStorage.getItem(FBK)||'null')||DEFAULT_FB_CFG}catch(e){return DEFAULT_FB_CFG}}
 function loadFbScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function initFb(){
   const c=fbCfg();if(!c||fbReady)return;
@@ -1455,7 +1463,7 @@ function acctHTML(){
   if(fbUser){
     b=`<div class="row"><span class="av" style="overflow:hidden">${fbUser.photoURL?`<img src="${esc(fbUser.photoURL)}" alt="">`:ic('user',18)}</span><div class="sp"><b style="font-size:14.5px">${esc(fbUser.displayName||'Signed in')}</b><div class="mut" style="font-size:12px">${esc(fbUser.email||'')}</div></div><button class="b g sm" onclick="signOut()">Sign out</button></div>`;
   }else if(c){
-    b=`<div class="row"><button class="b wide" style="margin:0;flex:1" onclick="signIn()">Sign in with Google</button><button class="b g sm" onclick="clearFb()">Reset</button></div><div class="mut" style="margin-top:8px;font-size:12px">Firebase project connected (${esc(c.projectId||'')}). Pop-up sign-in requires hosting this file on an authorized domain.</div>`;
+    b=`<div class="row"><button class="b wide" style="margin:0;flex:1" onclick="signIn()">Sign in with Google</button></div><div class="mut" style="margin-top:8px;font-size:12px">Sign in with your Google account to link your profile (${esc(c.projectId||'')}).</div>`;
   }else{
     b=`<div class="mut" style="margin-bottom:8px;font-size:12.5px">Optional when you self-host this file: paste your Firebase web app JSON config below to enable Google sign-in.</div><textarea id="fbc" rows="3" style="width:100%;font:12px/1.45 JetBrains Mono,monospace;margin-bottom:8px" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea><button class="b wide" style="margin:0" onclick="saveFb()">Save Firebase config</button>`;
   }
